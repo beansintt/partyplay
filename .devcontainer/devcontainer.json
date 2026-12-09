@@ -1,0 +1,10 @@
+{
+  "name": "PartyPlay",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:22",
+  "postCreateCommand": "npm install",
+  "postAttachCommand": "npm run build && npm start",
+  "forwardPorts": [3001],
+  "portsAttributes": {
+    "3001": { "label": "PartyPlay", "onAutoForward": "openBrowser", "visibility": "public" }
+  }
+}
