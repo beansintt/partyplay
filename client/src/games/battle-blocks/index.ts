@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { PLAYER_COLORS, type PlayerInput, type PublicPlayer } from '@shared/catalog';
 import { sfx } from '../../lib/sfx';
 import { InputState, type GameContext, type GameInstance, type GameModule } from '../types';
+import { burst, flash, hitStop, makeFxTextures, ring, sparks, trail } from '../fx';
 
 const ARENA_R = 300;
 const MIN_R = 150;
@@ -16,6 +17,8 @@ const WINS_NEEDED = 2;
 interface Fighter {
   info: PublicPlayer;
   body: Phaser.GameObjects.Rectangle;
+  face: Phaser.GameObjects.Container;
+  shield: Phaser.GameObjects.Image;
   phys: Phaser.Physics.Arcade.Body;
   tag: Phaser.GameObjects.Text;
   alive: boolean;
@@ -43,19 +46,38 @@ class BattleScene extends Phaser.Scene {
   banner!: Phaser.GameObjects.Text;
   sub!: Phaser.GameObjects.Text;
   lastHitBy = new Map<string, string>();
+  floor!: Phaser.GameObjects.Graphics;
+  edgeLights: Phaser.GameObjects.Image[] = [];
 
   constructor() { super('battle-blocks'); }
   onReady?: () => void;
   init(d: { ctx: GameContext; onReady: () => void }) { this.ctx = d.ctx; this.onReady = d.onReady; }
 
   create() {
+    makeFxTextures(this);
     this.cameras.main.setBackgroundColor('#0b1020');
-    this.add.circle(0, 0, ARENA_R + 40, 0x141d33).setStrokeStyle(2, 0x26324f);
-    this.arena = this.add.circle(0, 0, ARENA_R, 0x1c2742);
+    // void glow + floating debris
+    this.add.image(0, 0, 'fx-dot').setTint(0x6384a5).setScale(38).setAlpha(0.18).setBlendMode(Phaser.BlendModes.ADD).setDepth(-5);
+    for (let i = 0; i < 40; i++) {
+      const a = Math.random() * Math.PI * 2, r = ARENA_R + 70 + Math.random() * 260;
+      const d = this.add.rectangle(Math.cos(a) * r, Math.sin(a) * r, Phaser.Math.Between(4, 12), Phaser.Math.Between(4, 12), 0x26324f).setDepth(-4).setAngle(Math.random() * 90);
+      this.tweens.add({ targets: d, angle: d.angle + 360, y: d.y + Phaser.Math.Between(-20, 20), duration: Phaser.Math.Between(6000, 14000), repeat: -1, yoyo: false });
+    }
+    this.add.circle(0, 14, ARENA_R + 40, 0x070a14).setDepth(-3); // platform depth
+    this.add.circle(0, 0, ARENA_R + 40, 0x141d33).setStrokeStyle(2, 0x26324f).setDepth(-2);
+    this.arena = this.add.circle(0, 0, ARENA_R, 0x1c2742).setDepth(-1);
+    const floor = this.add.graphics().setDepth(-1);
+    for (let r = 60; r < ARENA_R; r += 60) floor.lineStyle(2, 0x26324f, 0.7).strokeCircle(0, 0, r);
+    for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; floor.lineStyle(2, 0x26324f, 0.5).lineBetween(Math.cos(a) * 60, Math.sin(a) * 60, Math.cos(a) * ARENA_R, Math.sin(a) * ARENA_R); }
+    floor.fillStyle(0xb8f36b, 0.06).fillCircle(0, 0, 60);
+    this.floor = floor;
     this.ring = this.add.circle(0, 0, ARENA_R).setStrokeStyle(4, 0xb8f36b, 0.8);
-    for (let i = 0; i < 6; i++) {
-      const a = (i / 6) * Math.PI * 2;
-      this.add.rectangle(Math.cos(a) * 140, Math.sin(a) * 140, 8, 8, 0x26324f);
+    // edge lights that chase around the ring
+    for (let i = 0; i < 24; i++) {
+      const a = (i / 24) * Math.PI * 2;
+      const l = this.add.image(Math.cos(a) * (ARENA_R + 22), Math.sin(a) * (ARENA_R + 22), 'fx-dot').setScale(0.5).setTint(0xb8f36b).setBlendMode(Phaser.BlendModes.ADD);
+      this.tweens.add({ targets: l, alpha: { from: 1, to: 0.15 }, duration: 600, yoyo: true, repeat: -1, delay: i * 50 });
+      this.edgeLights.push(l);
     }
     for (const [x, y] of [[-110, 0], [110, 0]]) {
       const p = this.add.circle(x, y, 24, 0x6384a5).setStrokeStyle(3, 0x9fc0e0);
@@ -81,12 +103,19 @@ class BattleScene extends Phaser.Scene {
   addFighter(info: PublicPlayer) {
     const color = Phaser.Display.Color.HexStringToColor(PLAYER_COLORS[info.slot % 4]).color;
     const body = this.add.rectangle(0, 0, 40, 40, color).setStrokeStyle(3, 0x0b1020).setDepth(10);
+    const face = this.add.container(0, 0, [
+      this.add.rectangle(-8, -10, 18, 5, 0xffffff, 0.3),
+      this.add.rectangle(8, -6, 6, 9, 0x0b1020), this.add.rectangle(8, 6, 6, 9, 0x0b1020),
+      this.add.rectangle(9, -7, 2, 3, 0xffffff), this.add.rectangle(9, 5, 2, 3, 0xffffff),
+    ]).setDepth(10.5);
+    const shield = this.add.image(0, 0, 'fx-ring').setTint(0x6bc9f3).setScale(0.95).setDepth(10.6).setVisible(false).setBlendMode(Phaser.BlendModes.ADD);
     this.physics.add.existing(body);
     const phys = body.body as Phaser.Physics.Arcade.Body;
     phys.setCircle(20).setDrag(900).setMaxVelocity(900).setBounce(0.6);
     const fist = this.add.circle(0, 0, 9, 0xeef2ff).setDepth(11).setVisible(false);
     const tag = this.add.text(0, 0, info.name, { fontFamily: 'Inter, sans-serif', fontSize: '14px', color: PLAYER_COLORS[info.slot % 4], fontStyle: 'bold', stroke: '#0b1020', strokeThickness: 4 }).setOrigin(0.5, 1).setDepth(12);
-    const f: Fighter = { info, body, phys, tag, alive: false, wins: 0, knockouts: 0, punchReadyAt: 0, facing: new Phaser.Math.Vector2(1, 0), connected: info.connected, fist };
+    trail(this, body, PLAYER_COLORS[info.slot % 4], { scale: 0.7, life: 220, freq: 25 }).setDepth(9);
+    const f: Fighter = { info, body, face, shield, phys, tag, alive: false, wins: 0, knockouts: 0, punchReadyAt: 0, facing: new Phaser.Math.Vector2(1, 0), connected: info.connected, fist };
     this.fighters.set(info.id, f);
     for (const other of this.fighters.values()) if (other !== f) this.physics.add.collider(body, other.body);
     for (const p of this.pillars) this.physics.add.collider(body, p);
@@ -104,7 +133,9 @@ class BattleScene extends Phaser.Scene {
     });
     this.radius = ARENA_R;
     this.arena.setRadius(ARENA_R);
-    this.ring.setRadius(ARENA_R);
+    this.ring.setRadius(ARENA_R).setStrokeStyle(4, 0xb8f36b, 0.8);
+    this.floor?.setScale(1);
+    this.edgeLights.forEach((l, i) => { const a = (i / 24) * Math.PI * 2; l.setPosition(Math.cos(a) * (ARENA_R + 22), Math.sin(a) * (ARENA_R + 22)).setTint(0xb8f36b); });
     this.lastHitBy.clear();
   }
 
@@ -127,10 +158,17 @@ class BattleScene extends Phaser.Scene {
         this.radius = Math.max(MIN_R, this.radius - delta * 0.012);
         this.arena.setRadius(this.radius);
         this.ring.setRadius(this.radius);
+        this.ring.setStrokeStyle(4 + Math.sin(this.time.now / 90) * 2, 0xf25f5c, 0.9);
+        const k = this.radius / ARENA_R;
+        this.floor.setScale(k);
+        this.edgeLights.forEach((l, i) => { const a = (i / 24) * Math.PI * 2; l.setPosition(Math.cos(a) * (this.radius + 22), Math.sin(a) * (this.radius + 22)).setTint(0xf25f5c); });
       }
     }
     for (const f of this.fighters.values()) {
       f.tag.setPosition(f.body.x, f.body.y - 26).setVisible(f.alive);
+      f.face.setPosition(f.body.x, f.body.y).setRotation(f.body.rotation).setScale(f.body.scaleX).setAlpha(f.body.alpha);
+      f.shield.setPosition(f.body.x, f.body.y);
+      if (!f.alive) f.shield.setVisible(false);
       f.fist.setPosition(f.body.x + f.facing.x * 30, f.body.y + f.facing.y * 30);
       if (!f.alive) continue;
       const pid = f.info.id;
@@ -146,7 +184,8 @@ class BattleScene extends Phaser.Scene {
       const speed = f.phys.velocity.length();
       const cap = blocking ? MAX_SPEED * 0.4 : MAX_SPEED;
       if (speed > cap && f.phys.acceleration.length() > 0) f.phys.velocity.scale(Math.max(cap / speed, 0.96));
-      f.body.setStrokeStyle(blocking ? 5 : 3, blocking ? 0x6384a5 : 0x0b1020);
+      f.body.setStrokeStyle(3, 0x0b1020);
+      f.shield.setVisible(blocking).setScale(0.95 + Math.sin(this.time.now / 60) * 0.04);
       f.body.setAngle(Phaser.Math.RadToDeg(Math.atan2(f.facing.y, f.facing.x)));
 
       if (active && this.inputs.consume(pid, 'attack') && now >= f.punchReadyAt && !blocking) this.punch(f, now);
@@ -160,7 +199,7 @@ class BattleScene extends Phaser.Scene {
     f.punchReadyAt = now + PUNCH_COOLDOWN;
     f.fist.setVisible(true);
     this.time.delayedCall(120, () => f.fist.setVisible(false));
-    sfx.punch();
+    let landed = false;
     for (const o of this.fighters.values()) {
       if (o === f || !o.alive) continue;
       const dx = o.body.x - f.body.x, dy = o.body.y - f.body.y;
@@ -172,18 +211,25 @@ class BattleScene extends Phaser.Scene {
       const force = blocked ? PUNCH_FORCE * 0.35 : PUNCH_FORCE;
       o.phys.velocity.add(new Phaser.Math.Vector2(dx / d, dy / d).scale(force));
       this.lastHitBy.set(o.info.id, f.info.id);
-      this.cameras.main.shake(80, blocked ? 0.002 : 0.006);
+      landed = true;
+      this.cameras.main.shake(80, blocked ? 0.002 : 0.008);
+      sparks(this, (o.body.x + f.body.x) / 2, (o.body.y + f.body.y) / 2, blocked ? 0x6bc9f3 : 0xffffff, Phaser.Math.RadToDeg(Math.atan2(dy, dx)), 45, blocked ? 6 : 12);
+      if (blocked) sfx.block(); else { sfx.punch(); hitStop(this, 60); }
       this.ctx.signal(o.info.id, 'vibrate', { ms: blocked ? 40 : 120 });
-      const fx = this.add.circle(o.body.x, o.body.y, 10, 0xeef2ff, 0.7).setDepth(20);
-      this.tweens.add({ targets: fx, scale: 3, alpha: 0, duration: 250, onComplete: () => fx.destroy() });
+      ring(this, o.body.x, o.body.y, blocked ? 0x6bc9f3 : 0xeef2ff, 1.4, 250);
     }
+    if (!landed) sfx.swing();
   }
 
   knockOut(f: Fighter) {
     f.alive = false;
     f.phys.setVelocity(0, 0).setAcceleration(0, 0);
     f.phys.enable = false;
-    sfx.hit();
+    sfx.explode(false);
+    burst(this, f.body.x, f.body.y, PLAYER_COLORS[f.info.slot % 4], { count: 36, speed: 360, life: 800, tex: 'fx-px', scale: 1.3 });
+    ring(this, f.body.x, f.body.y, PLAYER_COLORS[f.info.slot % 4], 3, 400);
+    flash(this, 0xffffff, 100);
+    this.cameras.main.shake(200, 0.01);
     this.tweens.add({ targets: f.body, scale: 0.1, alpha: 0, angle: 360, duration: 500 });
     const by = this.lastHitBy.get(f.info.id);
     if (by) { const k = this.fighters.get(by); if (k) k.knockouts++; }
@@ -200,6 +246,7 @@ class BattleScene extends Phaser.Scene {
     if (winner) {
       winner.wins++;
       sfx.win();
+      burst(this, winner.body.x, winner.body.y, PLAYER_COLORS[winner.info.slot % 4], { count: 40, speed: 380, life: 900 });
       this.banner.setText(`${winner.info.name} wins!`).setColor(PLAYER_COLORS[winner.info.slot % 4]);
       this.ctx.signal(winner.info.id, 'toast', { text: 'Round won!' });
     } else this.banner.setText('Draw!').setColor('#EEF2FF');
@@ -221,7 +268,7 @@ class BattleScene extends Phaser.Scene {
   removeFighter(pid: string) {
     const f = this.fighters.get(pid);
     if (!f) return;
-    f.body.destroy(); f.tag.destroy(); f.fist.destroy();
+    f.body.destroy(); f.tag.destroy(); f.fist.destroy(); f.face.destroy(); f.shield.destroy();
     this.fighters.delete(pid);
     this.inputs.clear(pid);
     if (this.fighters.size < 2 && this.started && !this.ended) this.finish();

@@ -13,7 +13,8 @@ import { recordMatchForAchievements, type Achievement } from '../lib/achievement
 import { QRCodeImage } from '../components/QRCode';
 import { GameArt } from '../components/GameArt';
 import { ModeBadge, playersLabel } from '../components/GameCard';
-import { GAME_LOADERS } from '../games/registry';
+import { GAME_LOADERS, GAME_MOODS } from '../games/registry';
+import { music } from '../lib/music';
 import type { GameInstance } from '../games/types';
 import NotFound from './NotFound';
 
@@ -136,6 +137,7 @@ export default function Host() {
       const p = room?.players.find((x) => x.id === r.playerId);
       return { ...r, name: p?.name ?? 'Player', slot: p?.slot ?? 0 };
     });
+    music.stop();
     await act('host:end', { results: rows });
     const unlocked = room ? recordMatchForAchievements(room.gameId, named) : [];
     setResults({ rows: named, unlocked });
@@ -377,7 +379,7 @@ function GameStage({ socket, room, hostToken, onFinish, onQuit, onRestart, pause
         // platform countdown
         [3, 2, 1, 0].forEach((n, k) => timers.push(window.setTimeout(() => {
           setCount(n);
-          if (n > 0) sfx.tick(); else { sfx.go(); i.start(); }
+          if (n > 0) sfx.tick(); else { sfx.go(); i.start(); music.start(GAME_MOODS[room.gameId] ?? 'run'); }
         }, k * 800)));
         timers.push(window.setTimeout(() => setCount(null), 4 * 800));
       })
@@ -394,6 +396,7 @@ function GameStage({ socket, room, hostToken, onFinish, onQuit, onRestart, pause
       socket.off('input', onInput); socket.off('player:status', onStatus); socket.off('player:left', onLeft);
       inst?.destroy();
       instRef.current = null;
+      music.stop();
     };
   }, [socket, room.gameId, hostToken, startPlayers]);
 
@@ -406,7 +409,7 @@ function GameStage({ socket, room, hostToken, onFinish, onQuit, onRestart, pause
 
   const togglePause = useCallback(() => {
     if (!instRef.current || count !== null || externallyPaused) return;
-    setPaused((p) => { if (p) instRef.current!.resume(); else instRef.current!.pause(); return !p; });
+    setPaused((p) => { if (p) { instRef.current!.resume(); music.resume(); } else { instRef.current!.pause(); music.pause(); } return !p; });
   }, [count, externallyPaused]);
   const toggleFs = () => { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); else document.documentElement.requestFullscreen?.().catch(() => {}); };
   useEffect(() => {

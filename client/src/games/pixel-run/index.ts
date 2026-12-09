@@ -4,6 +4,7 @@ import { sfx } from '../../lib/sfx';
 import { InputState, type GameContext, type GameInstance, type GameModule } from '../types';
 import { buildLevel, TILE, WORLD_H, type LevelData } from './level';
 import { makeHud } from './hud';
+import { burst as fxBurst, dust, makeFxTextures, ring, sparks } from '../fx';
 
 const RUN_SPEED = 230;
 const ACCEL = 1600;
@@ -151,6 +152,7 @@ class PixelRunScene extends Phaser.Scene {
   }
 
   create() {
+    makeFxTextures(this);
     this.level = buildLevel();
     const L = this.level;
     this.physics.world.setBounds(0, -400, L.width, WORLD_H + 800);
@@ -260,16 +262,20 @@ class PixelRunScene extends Phaser.Scene {
     coin.disableBody(true, true);
     r.coins++;
     sfx.coin();
-    const t = this.add.text(coin.x, coin.y - 10, '+10', { fontSize: '14px', color: '#F3C96B', fontStyle: 'bold' }).setOrigin(0.5).setDepth(20);
-    this.tweens.add({ targets: t, y: t.y - 30, alpha: 0, duration: 600, onComplete: () => t.destroy() });
+    fxBurst(this, coin.x, coin.y, 0xf3c96b, { count: 10, speed: 160, life: 400, scale: 0.6 });
+    ring(this, coin.x, coin.y, 0xf3c96b, 0.8, 250);
+    const t = this.add.text(coin.x, coin.y - 10, '+10', { fontFamily: 'Space Grotesk, sans-serif', fontSize: '16px', color: '#F3C96B', fontStyle: 'bold', stroke: '#0b1020', strokeThickness: 4 }).setOrigin(0.5).setDepth(20);
+    this.tweens.add({ targets: t, y: t.y - 34, alpha: 0, duration: 650, onComplete: () => t.destroy() });
   }
 
   respawn(r: Runner, reason: 'fall' | 'saw' | 'behind') {
+    if (reason === 'saw') { fxBurst(this, r.sprite.x, r.sprite.y, PLAYER_COLORS[r.info.slot % 4], { count: 24, speed: 300, life: 600, tex: 'fx-px', scale: 1.2, gravity: 600 }); sparks(this, r.sprite.x, r.sprite.y, 0xffffff, -90, 120, 12); }
     const cp = reason === 'behind' ? this.bestCheckpoint() : r.checkpoint;
     if (reason === 'behind') r.checkpoint = { ...cp };
     r.sprite.setPosition(cp.x + 10 + r.info.slot * 24, cp.y - 40);
     r.sprite.setVelocity(0, 0);
     r.invulnUntil = this.time.now + 1200;
+    ring(this, r.sprite.x, r.sprite.y, PLAYER_COLORS[r.info.slot % 4], 1.4, 300);
     if (reason !== 'behind') {
       sfx.hit();
       this.cameras.main.shake(120, 0.004);
@@ -330,8 +336,11 @@ class PixelRunScene extends Phaser.Scene {
     const grounded = body.blocked.down || body.touching.down;
     if (grounded) r.lastGround = time;
     if (grounded && !r.wasGrounded) {
-      this.tweens.add({ targets: s, scaleY: 0.85, scaleX: 1.12, duration: 70, yoyo: true });
+      this.tweens.add({ targets: s, scaleY: 0.8, scaleX: 1.18, duration: 70, yoyo: true });
+      dust(this, s.x, s.y + 14, 0x9ba8c3, 6);
+      sfx.land();
     }
+    if (grounded && Math.abs(body.velocity.x) > 160 && time - ((r as any).lastDust ?? 0) > 110) { (r as any).lastDust = time; dust(this, s.x - r.facing * 8, s.y + 14, 0x9ba8c3, 1, r.facing > 0 ? -150 : -30); }
     r.wasGrounded = grounded;
 
     r.tag.setPosition(s.x, s.y - 18);
@@ -379,6 +388,7 @@ class PixelRunScene extends Phaser.Scene {
       r.dashUntil = time + DASH_MS;
       r.dashReadyAt = time + DASH_COOLDOWN;
       sfx.dash();
+      sparks(this, s.x, s.y, PLAYER_COLORS[r.info.slot % 4], r.facing > 0 ? 180 : 0, 25, 10, 300);
       const ghost = this.add.image(s.x, s.y, s.texture.key).setAlpha(0.4).setFlipX(s.flipX).setDepth(9);
       this.tweens.add({ targets: ghost, alpha: 0, duration: 250, onComplete: () => ghost.destroy() });
     }
@@ -404,6 +414,7 @@ class PixelRunScene extends Phaser.Scene {
       if (s.x >= cps[i].x) {
         r.checkpoint = { x: cps[i].x, y: cps[i].y, index: i };
         cps[i].sprite?.setTexture('flag-on');
+        if (cps[i].sprite) { ring(this, cps[i].x + 18, cps[i].y - 40, 0xb8f36b, 2.5, 450); fxBurst(this, cps[i].x + 18, cps[i].y - 50, 0xb8f36b, { count: 16, speed: 220, life: 600, gravity: 300 }); }
         sfx.checkpoint();
         this.ctx.signal(pid, 'toast', { text: 'Checkpoint!' });
       }
@@ -423,12 +434,10 @@ class PixelRunScene extends Phaser.Scene {
   }
 
   burst(x: number, y: number, color: string) {
-    const c = Phaser.Display.Color.HexStringToColor(color).color;
-    for (let i = 0; i < 18; i++) {
-      const p = this.add.rectangle(x, y, 6, 6, c).setDepth(30);
-      const a = (i / 18) * Math.PI * 2;
-      this.tweens.add({ targets: p, x: x + Math.cos(a) * 80, y: y + Math.sin(a) * 80 - 30, alpha: 0, angle: 180, duration: 700, ease: 'Cubic.out', onComplete: () => p.destroy() });
-    }
+    fxBurst(this, x, y, color, { count: 40, speed: 420, life: 1000, gravity: 500, tex: 'fx-px', scale: 1.4 });
+    fxBurst(this, x, y, 0xffffff, { count: 20, speed: 260, life: 700 });
+    ring(this, x, y, color, 4, 500);
+    this.cameras.main.flash(120, 255, 255, 255);
   }
 
   /** Shared camera: frames every racing player; laggards get pulled forward. */
