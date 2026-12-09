@@ -93,9 +93,9 @@ test('full session: create, join, input relay, kick, results, reconnect', async 
   assert.equal(hr.room.players.length, 1);
 });
 
-test('cannot create rooms for unreleased games or join started non-late-join games', async () => {
+test('cannot create rooms for unknown games or join started non-late-join games', async () => {
   const host = client();
-  assert.equal((await call(host, 'host:create', { gameId: 'mini-racers' })).ok, false);
+  assert.equal((await call(host, 'host:create', { gameId: 'not-a-game' })).ok, false);
   const r = await call(host, 'host:create', { gameId: 'battle-blocks', maxPlayers: 4 });
   const p1 = client(), p2 = client(), p3 = client();
   await call(p1, 'player:join', { code: r.code, name: 'A' });
