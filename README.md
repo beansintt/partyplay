@@ -12,9 +12,8 @@ A browser-based multiplayer arcade: one computer/TV shows the game, and up to 4 
 | Rooms: 4-digit codes (`PP-1234`), QR invites, public/private, player limits, host kick, connection indicators, disconnect notices, reconnection (players & host), host-only start, room expiry & cleanup | ✅ tested |
 | Phone controller: per-game layouts, multitouch, thumb-slide between buttons, analog sticks, vibration, left-handed mode, button size, wake lock, fullscreen | ✅ |
 | Security: server-side input validation (only the game's own control ids), rate limiting, host tokens, player tokens, score clamping, name sanitising | ✅ tested |
-| **Pixel Run** (platformer, 1–4, shared screen): run/jump/dash, coins, saws, moving platforms, checkpoints, finish flag, race placement, auto-zoom shared camera, catch-up for laggards, late join | ✅ playable |
-| **Battle Blocks** (arena brawler, 2–4, shared screen): joystick movement, punch, block, shrinking ring, best of 3 | ✅ playable |
-| Mini Racers, Space Survival, Arena Fighters, Color Clash | 🛠 catalog entries + controller layouts done, games not yet built |
+| **Games (9, all playable)** | Pixel Run (platform race) · Battle Blocks (arena brawl) · Mini Racers (split-screen racing) · Space Survival (co-op shooter) · Arena Fighters (1v1 fighter) · Color Clash (reaction party) · Head Ball (big-head soccer) · Frost Feast (co-op ice maze) · Ember & Tide (2-player co-op puzzle platformer) |
+| Audio / VFX | Procedural chiptune music per game, synthesized SFX on a compressed bus, shared particle/spark/shockwave/hit-stop/flash toolkit (`client/src/games/fx.ts`) | ✅ |
 
 ## Run it
 

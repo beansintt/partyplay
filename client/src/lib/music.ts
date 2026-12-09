@@ -4,7 +4,7 @@
 import { audio } from './sfx';
 import { getSettings } from './settings';
 
-export type Mood = 'run' | 'brawl' | 'space' | 'fight' | 'puzzle' | 'race';
+export type Mood = 'run' | 'brawl' | 'space' | 'fight' | 'puzzle' | 'race' | 'stadium' | 'frost' | 'temple';
 
 interface Track {
   bpm: number;
@@ -23,6 +23,9 @@ const TRACKS: Record<Mood, Track> = {
   space: { bpm: 118, root: 50, minor: true, progression: [0, 5, 3, 6], kick: 'x.......x.......', snare: '....x.......x...', hat: '..x...x...x...x.', bass: [0, null, null, 0, null, null, 0, null, 2, null, null, 2, null, null, 3, null], arp: [0, 2, 3, 2, 1, 2, 3, 2, 0, 2, 3, 2, 1, 2, 3, 2], lead: 'sawtooth' },
   fight: { bpm: 152, root: 52, minor: true, progression: [0, 3, 5, 4], kick: 'x...x..xx...x...', snare: '....x.......x...', hat: 'x.x.x.x.x.x.x.xx', bass: [0, 0, 3, 0, 0, 2, 0, 1, 0, 0, 3, 0, 2, 1, 0, null], arp: [3, null, 2, null, 1, null, 0, null, 3, null, 2, null, 1, 2, 3, null], lead: 'square' },
   puzzle: { bpm: 120, root: 65, minor: false, progression: [0, 3, 4, 3], kick: 'x.....x...x.....', snare: '....x.......x...', hat: '..x...x...x...x.', bass: [0, null, null, null, 2, null, null, null, 3, null, null, null, 2, null, 1, null], arp: [0, null, 1, 2, null, 3, 2, null, 1, null, 2, 3, null, 2, 1, null], lead: 'triangle' },
+  stadium: { bpm: 128, root: 57, minor: false, progression: [0, 4, 5, 3], kick: 'x.......x.x.....', snare: '....x.......x...', hat: 'x.x.x.x.x.x.x.x.', bass: [0, null, 0, 2, null, 0, 3, null, 0, null, 0, 2, null, 3, 2, null], arp: [0, null, 2, null, 3, null, 2, 1, 0, null, 2, null, 3, 3, 2, null], lead: 'square' },
+  frost: { bpm: 112, root: 62, minor: false, progression: [0, 5, 3, 4], kick: 'x.......x.......', snare: '........x.......', hat: '..x...x...x...x.', bass: [0, null, null, null, 2, null, null, null, 3, null, null, null, 2, null, null, null], arp: [0, 2, 3, 2, 1, 3, 2, 3, 0, 2, 3, 2, 1, 3, 2, 3], lead: 'triangle' },
+  temple: { bpm: 104, root: 50, minor: true, progression: [0, 6, 5, 4], kick: 'x.....x...x.....', snare: '....x.......x...', hat: '..x.....x.x.....', bass: [0, null, null, 0, null, null, 2, null, 0, null, null, 0, null, 3, null, null], arp: [3, null, 2, null, 1, null, 0, null, 3, null, 2, 1, 2, null, null, null], lead: 'triangle' },
   race: { bpm: 164, root: 55, minor: false, progression: [0, 6, 5, 4], kick: 'x...x...x...x...', snare: '....x.......x.x.', hat: 'xxxxxxxxxxxxxxxx', bass: [0, 3, 0, 3, 0, 3, 0, 3, 2, 3, 2, 3, 1, 3, 1, 3], arp: [0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 3, 2, 1, 0], lead: 'square' },
 };
 

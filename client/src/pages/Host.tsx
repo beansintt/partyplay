@@ -320,13 +320,18 @@ function Lobby({ room, connected, onStart, onLeave, onKick, onSetGame, onVisibil
                 ))}
               </div>
             </div>
-            <div className="grid sm:grid-cols-2 gap-3">
-              {GAMES.filter((g) => g.status === 'playable').map((g) => (
-                <button key={g.id} onClick={() => g.id !== room.gameId && onSetGame(g.id)} className={`text-left rounded-xl border-2 overflow-hidden transition ${g.id === room.gameId ? 'border-lime' : 'border-line hover:border-steel'}`}>
-                  <div className="aspect-[16/7]"><GameArt game={g} /></div>
-                  <div className="p-3 flex items-center justify-between"><span className="font-semibold">{g.title}</span><span className="text-xs text-muted">{playersLabel(g)}</span></div>
-                </button>
-              ))}
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 max-h-[340px] overflow-y-auto pr-1">
+              {GAMES.filter((g) => g.status === 'playable').map((g) => {
+                const fits = room.players.length <= g.maxPlayers;
+                return (
+                  <button key={g.id} disabled={!fits} title={fits ? undefined : `${g.title} supports up to ${g.maxPlayers} players`}
+                    onClick={() => g.id !== room.gameId && onSetGame(g.id)}
+                    className={`text-left rounded-xl border-2 overflow-hidden transition disabled:opacity-40 ${g.id === room.gameId ? 'border-lime' : 'border-line hover:border-steel'}`}>
+                    <div className="aspect-[16/8]"><GameArt game={g} /></div>
+                    <div className="px-2.5 py-2"><div className="font-semibold text-sm truncate">{g.title}</div><div className="text-[11px] text-muted">{playersLabel(g)}</div></div>
+                  </button>
+                );
+              })}
             </div>
             <button className="btn-primary w-full mt-6 text-lg py-4" disabled={!canStart || !connected} onClick={onStart}>
               <Play size={20} /> {canStart ? `Start ${game.title}` : `Need ${game.minPlayers - connectedCount} more player${game.minPlayers - connectedCount > 1 ? 's' : ''}`}

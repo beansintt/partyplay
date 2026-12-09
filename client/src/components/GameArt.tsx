@@ -78,6 +78,48 @@ export function GameArt({ game, className = '' }: { game: GameMeta; className?: 
           <rect x="190" y="20" width="110" height="10" rx="5" fill="#26324F" /><rect x="220" y="20" width="80" height="10" rx="5" fill="#F37B6B" />
         </svg>
       );
+    case 'head-ball':
+      return (
+        <svg {...common}>
+          {bg}
+          <rect x="0" y="120" width="320" height="60" fill="#2A6E3F" />
+          {[0, 1, 2, 3].map((i) => <rect key={i} x={i * 80} y="120" width="40" height="60" fill="#2F7A46" />)}
+          <line x1="160" y1="120" x2="160" y2="180" stroke="#fff" strokeOpacity=".5" strokeWidth="3" />
+          <rect x="0" y="62" width="34" height="58" fill="none" stroke="#EEF2FF" strokeWidth="4" />
+          <rect x="286" y="62" width="34" height="58" fill="none" stroke="#EEF2FF" strokeWidth="4" />
+          <g transform="translate(92 74)"><circle r="26" fill="#B8F36B" /><rect x="-26" y="-20" width="52" height="9" fill="#6BC9F3" /><circle cx="10" cy="-2" r="7" fill="#fff" /><circle cx="12" cy="-2" r="3.5" fill="#0B1020" /></g>
+          <g transform="translate(226 74) scale(-1 1)"><circle r="26" fill="#F36BC9" /><rect x="-26" y="-20" width="52" height="9" fill="#F37B6B" /><circle cx="10" cy="-2" r="7" fill="#fff" /><circle cx="12" cy="-2" r="3.5" fill="#0B1020" /></g>
+          <circle cx="160" cy="48" r="13" fill="#EEF2FF" /><circle cx="160" cy="48" r="4" fill="#0B1020" />
+          <path d="M130 64 q15 -20 30 -16" stroke="#EEF2FF" strokeWidth="2" strokeDasharray="4 4" fill="none" />
+        </svg>
+      );
+    case 'frost-feast':
+      return (
+        <svg {...common}>
+          <rect width="320" height="180" fill="#CFE4F5" />
+          {Array.from({ length: 8 }, (_, i) => <rect key={i} x={i * 40} y="0" width="40" height="22" fill="#26324F" />)}
+          {[[40, 60], [80, 60], [120, 60], [200, 100], [240, 100]].map(([x, y]) => <rect key={x + '-' + y} x={x} y={y} width="36" height="36" rx="6" fill="#6BC9F3" fillOpacity=".6" stroke="#BFEAFF" strokeWidth="3" />)}
+          <g transform="translate(150 118)"><path d="M-12 6 L12 6 L0 34Z" fill="#D9A35B" /><circle r="16" fill="#F36BC9" /><circle cx="-5" cy="0" r="2.5" fill="#0B1020" /><circle cx="5" cy="0" r="2.5" fill="#0B1020" /></g>
+          <g transform="translate(262 58)"><rect x="-18" y="-18" width="36" height="38" rx="12" fill="#F28C28" /><circle cx="-7" cy="-2" r="5" fill="#fff" /><circle cx="7" cy="-2" r="5" fill="#fff" /></g>
+          {[[60, 140], [100, 140], [210, 50], [180, 160]].map(([x, y]) => <circle key={x} cx={x} cy={y} r="9" fill="#9B5DE5" />)}
+          <path d="M268 140 a18 18 0 0 1 30 0" stroke="#F3C93B" strokeWidth="8" fill="none" strokeLinecap="round" />
+        </svg>
+      );
+    case 'ember-tide':
+      return (
+        <svg {...common}>
+          {bg}
+          <rect x="0" y="140" width="320" height="40" fill="#2A3557" />
+          <rect x="70" y="140" width="60" height="12" fill="#E2452C" /><rect x="70" y="140" width="60" height="4" fill="#F3C93B" />
+          <rect x="190" y="140" width="60" height="12" fill="#2F7FD6" /><rect x="190" y="140" width="60" height="4" fill="#6BC9F3" />
+          <rect x="0" y="60" width="140" height="14" fill="#2A3557" /><rect x="0" y="60" width="140" height="4" fill="#5BB36F" />
+          <path d="M30 60 v-36 a14 14 0 0 1 28 0 v36Z" fill="#141D33" stroke="#F28C28" strokeWidth="3" />
+          <path d="M76 60 v-36 a14 14 0 0 1 28 0 v36Z" fill="#141D33" stroke="#4D9DE0" strokeWidth="3" />
+          <g transform="translate(96 112)"><rect x="-12" y="0" width="24" height="22" rx="7" fill="#F28C28" /><path d="M-12 4 L-6 -16 L0 2 L6 -18 L12 4Z" fill="#F3C93B" /><circle cx="4" cy="9" r="3" fill="#fff" /></g>
+          <g transform="translate(222 112)"><rect x="-12" y="0" width="24" height="22" rx="7" fill="#4D9DE0" /><path d="M0 -20 L-11 2 L11 2Z" fill="#6BC9F3" /><circle cx="4" cy="9" r="3" fill="#fff" /></g>
+          <path d="M160 96 l8 10 l-8 10 l-8 -10Z" fill="#F28C28" /><path d="M280 96 l8 10 l-8 10 l-8 -10Z" fill="#4D9DE0" />
+        </svg>
+      );
     default:
       return (
         <svg {...common}>

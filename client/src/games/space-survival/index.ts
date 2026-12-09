@@ -164,7 +164,7 @@ class SpaceScene extends Phaser.Scene implements PlatformScene {
     const alive = [...this.pilots.values()].find((p) => !p.downed);
     const x = alive ? alive.ship.x + Math.cos(a) * 60 : WW / 2 + Math.cos(a) * 80;
     const y = alive ? alive.ship.y + Math.sin(a) * 60 : WH / 2 + Math.sin(a) * 80;
-    const ship = this.physics.add.image(x, y, `ship${i}`).setDepth(10).setRotation(a + Math.PI);
+    const ship = this.physics.add.image(x, y, `ship${i}`).setDepth(10).setRotation(a + Math.PI).setScale(1.3);
     ship.setCircle(15, 6, 3).setDrag(SHIP_DRAG).setMaxVelocity(SHIP_MAX).setCollideWorldBounds(true);
     ship.setData('pid', info.id);
     const engine = trail(this, ship, PLAYER_COLORS[i], { scale: 0.45, life: 260, freq: 20 });
@@ -238,10 +238,10 @@ class SpaceScene extends Phaser.Scene implements PlatformScene {
     }
     const def = ENEMY[kind];
     const e = this.physics.add.image(x, y, `e-${kind}`).setDepth(8);
+    this.enemies.add(e); // add first: group defaults would overwrite body settings
     e.setCircle(def.radius, e.width / 2 - def.radius, e.height / 2 - def.radius);
     e.setData({ kind, hp: def.hp * (1 + (this.wave - 1) * 0.08), nextFire: this.time.now + Phaser.Math.Between(800, 2000), wob: Math.random() * 10 });
     e.setCollideWorldBounds(true);
-    this.enemies.add(e);
     e.setScale(0);
     this.tweens.add({ targets: e, scale: 1, duration: 250, ease: 'Back.out' });
     ring(this, x, y, def.color, 1.2, 300);
@@ -322,8 +322,8 @@ class SpaceScene extends Phaser.Scene implements PlatformScene {
     const kinds: PowerKind[] = anyHurt ? ['heal', 'heal', 'rapid', 'spread', 'shield'] : ['rapid', 'spread', 'shield', 'heal'];
     const kind = Phaser.Utils.Array.GetRandom(kinds);
     const pw = this.physics.add.image(x, y, `pw-${kind}`).setDepth(6);
-    pw.setData({ kind, dieAt: this.time.now + 12000 });
     this.powerups.add(pw);
+    pw.setData({ kind, dieAt: this.time.now + 12000 });
     this.tweens.add({ targets: pw, scale: { from: 0.9, to: 1.15 }, duration: 500, yoyo: true, repeat: -1 });
     const glow = this.add.image(x, y, 'fx-dot').setTint(POWER_COLORS[kind]).setScale(2.2).setAlpha(0.5).setBlendMode(Phaser.BlendModes.ADD).setDepth(5);
     pw.setData('glow', glow);
