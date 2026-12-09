@@ -21,18 +21,18 @@ export default function Leaderboards() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 sm:px-6 py-10">
-      <h1 className="font-display text-3xl sm:text-4xl font-bold flex items-center gap-3"><Trophy className="text-lime" /> Leaderboards</h1>
+      <h1 className="meme-text text-5xl sm:text-6xl flex items-center gap-3"><Trophy className="text-lime" size={44} /> Top Tropa</h1>
       <div className="mt-6 flex flex-wrap gap-2">
-        {[{ id: '', title: 'Global' }, ...playable].map((g) => (
+        {[{ id: '', title: 'Lahat' }, ...playable].map((g) => (
           <button key={g.id} onClick={() => setGame(g.id)} className={`rounded-full px-4 py-2 text-sm border transition ${game === g.id ? 'bg-lime text-bg border-lime font-semibold' : 'border-line text-muted hover:text-ink'}`}>{g.title}</button>
         ))}
       </div>
       {error && <p className="mt-6 text-muted">{error}</p>}
       <div className="mt-6 grid gap-6 lg:grid-cols-3">
         <div className="card p-6 lg:col-span-2">
-          <h2 className="font-display text-lg font-bold mb-4 flex items-center gap-2"><Medal size={18} /> Highest scores</h2>
+          <h2 className="font-display text-lg font-bold mb-4 flex items-center gap-2"><Medal size={18} /> Pinakamataas na score</h2>
           {!data ? <div className="h-40 animate-pulse rounded-xl bg-bg3" /> : data.top.length === 0 ? (
-            <p className="text-muted text-sm">No scores yet. Finish a match to get on the board!</p>
+            <p className="text-muted text-sm">Wala pang score. Tapusin ang isang laro para makasama dito!</p>
           ) : (
             <table className="w-full text-sm">
               <thead><tr className="text-muted text-left"><th className="pb-2 w-10">#</th><th className="pb-2">Player</th>{!game && <th className="pb-2">Game</th>}<th className="pb-2 text-right">Score</th></tr></thead>
@@ -50,7 +50,7 @@ export default function Leaderboards() {
         <div className="space-y-6">
           {game === 'pixel-run' && (
             <div className="card p-6">
-              <h2 className="font-display text-lg font-bold mb-4 flex items-center gap-2"><Clock size={18} /> Best completion times</h2>
+              <h2 className="font-display text-lg font-bold mb-4 flex items-center gap-2"><Clock size={18} /> Pinakamabilis matapos</h2>
               {!data?.fastest.length ? <p className="text-muted text-sm">No finishes yet.</p> : (
                 <ol className="space-y-2 text-sm">{data.fastest.map((e, i) => (
                   <li key={i} className="flex justify-between"><span><span className="text-muted mr-2">{i + 1}.</span>{e.name}</span><span className="font-mono">{fmtTime(e.timeMs!)}</span></li>))}
@@ -59,7 +59,7 @@ export default function Leaderboards() {
             </div>
           )}
           <div className="card p-6">
-            <h2 className="font-display text-lg font-bold mb-4">Player stats</h2>
+            <h2 className="font-display text-lg font-bold mb-4">Stats ng players</h2>
             {!data?.players.length ? <p className="text-muted text-sm">Stats appear after the first match.</p> : (
               <table className="w-full text-sm"><thead><tr className="text-muted text-left"><th className="pb-2">Player</th><th className="pb-2 text-right">Played</th><th className="pb-2 text-right">Wins</th><th className="pb-2 text-right">Best</th></tr></thead>
                 <tbody>{data.players.slice(0, 10).map((p) => (

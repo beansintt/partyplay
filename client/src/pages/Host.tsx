@@ -260,18 +260,18 @@ function Lobby({ room, connected, onStart, onLeave, onKick, onSetGame, onVisibil
           <span className={`chip ${connected ? '' : 'border-[#F37B6B]'}`}>{connected ? <Wifi size={12} className="text-lime" /> : <WifiOff size={12} />} {connected ? 'Server connected' : 'Reconnecting…'}</span>
           <span className="chip">{room.visibility === 'public' ? <Globe size={12} /> : <Lock size={12} />} {room.visibility === 'public' ? 'Public' : 'Private'} room</span>
         </div>
-        <button className="btn-ghost py-2 text-sm" onClick={onLeave}><LogOut size={16} /> Leave room</button>
+        <button className="btn-ghost py-2 text-sm" onClick={onLeave}><LogOut size={16} /> Umalis</button>
       </div>
       <div className="grid lg:grid-cols-5 gap-6">
         {/* Join panel */}
         <div className="lg:col-span-2 card p-6 sm:p-8 flex flex-col items-center text-center">
-          <div className="text-sm text-muted uppercase tracking-widest font-semibold">Scan to join</div>
+          <div className="text-sm text-muted uppercase tracking-widest font-semibold">I-scan para sumali</div>
           <div className="mt-4 p-3 rounded-3xl bg-ink"><QRCodeImage value={joinUrl} size={240} /></div>
           <div className="mt-6 text-sm text-muted">or go to <span className="text-ink font-medium">{new URL(joinBase()).host}/join</span> and enter</div>
           <div className="font-display text-5xl sm:text-6xl font-bold tracking-wider mt-2 text-lime">{room.code}</div>
           <div className="mt-6 flex gap-2">
-            <button className="btn-ghost py-2 text-sm" onClick={copy}>{copied ? <Check size={16} /> : <Copy size={16} />} {copied ? 'Copied' : 'Copy link'}</button>
-            <button className="btn-ghost py-2 text-sm" onClick={share}><Share2 size={16} /> Invite friends</button>
+            <button className="btn-ghost py-2 text-sm" onClick={copy}>{copied ? <Check size={16} /> : <Copy size={16} />} {copied ? 'Na-copy na!' : 'I-copy ang link'}</button>
+            <button className="btn-ghost py-2 text-sm" onClick={share}><Share2 size={16} /> Imbitahin ang tropa</button>
           </div>
           {isLocal && (
             <div className="mt-6 rounded-xl border border-[#F3C96B]/50 bg-[#F3C96B]/10 p-3 text-xs text-left flex gap-2">
@@ -305,7 +305,7 @@ function Lobby({ room, connected, onStart, onLeave, onKick, onSetGame, onVisibil
                 ) : (
                   <div key={slot} className="rounded-xl border-2 border-dashed border-line p-4 flex items-center gap-3 text-muted">
                     <span className="grid h-11 w-11 place-items-center rounded-xl border-2 border-dashed font-display font-bold" style={{ borderColor: `${color}55`, color: `${color}aa` }}>P{slot + 1}</span>
-                    <span className="text-sm">Waiting for player…</span>
+                    <span className="text-sm">Hinihintay ang tropa…</span>
                   </div>
                 );
               })}
@@ -334,9 +334,9 @@ function Lobby({ room, connected, onStart, onLeave, onKick, onSetGame, onVisibil
               })}
             </div>
             <button className="btn-primary w-full mt-6 text-lg py-4" disabled={!canStart || !connected} onClick={onStart}>
-              <Play size={20} /> {canStart ? `Start ${game.title}` : `Need ${game.minPlayers - connectedCount} more player${game.minPlayers - connectedCount > 1 ? 's' : ''}`}
+              <Play size={20} /> {canStart ? `Simulan ang ${game.title}!` : `Kulang pa ng ${game.minPlayers - connectedCount} player`}
             </button>
-            {canStart && <p className="text-xs text-muted text-center mt-2">Press Enter to start</p>}
+            {canStart && <p className="text-xs text-muted text-center mt-2">Pindutin ang Enter para simulan</p>}
           </div>
         </div>
       </div>
@@ -465,7 +465,7 @@ function Results({ game, results, onAgain, onLobby, onExit }: { game: NonNullabl
         <div className="text-center">
           <Trophy size={44} className="mx-auto text-[#F3C96B]" />
           <div className="text-muted mt-3 text-sm uppercase tracking-widest">{game.title} — results</div>
-          {winner && <div className="font-display text-4xl font-bold mt-1" style={{ color: PLAYER_COLORS[winner.slot] }}>{winner.name} wins!</div>}
+          {winner && <div className="meme-text text-5xl mt-1" style={{ color: PLAYER_COLORS[winner.slot] }}>Panalo si {winner.name}!</div>}
         </div>
         <ol className="mt-8 space-y-2">
           {results.rows.map((r) => (
@@ -484,7 +484,7 @@ function Results({ game, results, onAgain, onLobby, onExit }: { game: NonNullabl
           </div>
         )}
         <div className="mt-8 grid sm:grid-cols-3 gap-2">
-          <button className="btn-primary" onClick={onAgain}><RotateCcw size={18} /> Play again</button>
+          <button className="btn-primary" onClick={onAgain}><RotateCcw size={18} /> Isa pa!</button>
           <button className="btn-ghost" onClick={onLobby}><Users size={18} /> Lobby</button>
           <button className="btn-ghost" onClick={onExit}><LogOut size={18} /> Arcade</button>
         </div>

@@ -5,7 +5,7 @@
 export const BRAND = {
   name: 'PartyPlay',
   codePrefix: 'PP',
-  tagline: 'One screen. Every phone. Everyone plays.',
+  tagline: 'Isang screen. Lahat ng cellphone. Laro na, tropa!',
 } as const;
 
 export type ScreenMode = 'shared' | 'split';

@@ -162,11 +162,11 @@ export default function Controller() {
           </div>
           <form onSubmit={join} className="mt-8 space-y-4">
             <label className="block">
-              <span className="text-sm text-muted">Your name</span>
+              <span className="text-sm text-muted">Pangalan mo</span>
               <input className="input mt-1 text-lg" autoFocus maxLength={16} value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Vince" autoComplete="nickname" enterKeyHint="go" />
             </label>
             {error && <p className="text-sm text-[#F37B6B]">{error}</p>}
-            <button className="btn-primary w-full text-lg py-4" disabled={busy || !name.trim() || !connected}>{busy ? 'Joining…' : connected ? 'Join game' : 'Connecting…'}</button>
+            <button className="btn-primary w-full text-lg py-4" disabled={busy || !name.trim() || !connected}>{busy ? 'Sumasali…' : connected ? 'Sali na!' : 'Kumokonekta…'}</button>
           </form>
         </div>
       </Shell>
@@ -219,8 +219,8 @@ export default function Controller() {
         ) : (
           <div className="h-full flex flex-col items-center justify-center p-6 text-center">
             <div className="h-20 w-20 rounded-3xl grid place-items-center font-display text-3xl font-bold text-bg pop" style={{ background: color }}>P{(me?.slot ?? 0) + 1}</div>
-            <div className="font-display text-2xl font-bold mt-4">You're in, {me?.name}!</div>
-            <p className="text-muted mt-2">{hostOnline ? `Waiting for the host to start ${game?.title ?? 'the game'}…` : 'The host screen disconnected. Hang tight…'}</p>
+            <div className="font-display text-3xl mt-4">Pasok ka na, {me?.name}!</div>
+            <p className="text-muted mt-2">{hostOnline ? `Hinihintay simulan ang ${game?.title ?? 'laro'}…` : 'Nawala ang host screen. Saglit lang…'}</p>
             <div className="mt-4 flex gap-1.5">{room?.players.map((p) => <span key={p.id} className="chip" style={{ borderColor: `${PLAYER_COLORS[p.slot]}88` }}>{p.name}</span>)}</div>
             {game && <p className="text-xs text-muted mt-6 max-w-xs">{game.howToPlay[0]}</p>}
           </div>
